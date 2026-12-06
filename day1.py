@@ -1,8 +1,9 @@
-"""Find the most frequent IDs and optionally check their sum and product."""
+"""Find the most frequent IDs and calculate their sum and product."""
 
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from collections import Counter
 from pathlib import Path
@@ -28,6 +29,11 @@ def most_common_ids(numbers: list[int], count: int) -> list[tuple[int, int]]:
     return Counter(numbers).most_common(count)
 
 
+def sum_and_product(numbers: list[int]) -> tuple[int, int]:
+    """Return the sum and product of a list of IDs."""
+    return sum(numbers), math.prod(numbers)
+
+
 def positive_int(value: str) -> int:
     try:
         parsed = int(value)
@@ -46,7 +52,7 @@ def read_input(path: str | None, stdin: TextIO | None = None) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Find the most common IDs and check their sum and/or product."
+        description="Find the most common IDs and calculate their sum and product."
     )
     parser.add_argument(
         "input",
@@ -60,16 +66,6 @@ def build_parser() -> argparse.ArgumentParser:
         type=positive_int,
         default=3,
         help="number of most common IDs to select (default: 3)",
-    )
-    parser.add_argument(
-        "--sum-target",
-        type=int,
-        help="compare the sum of the selected IDs with this integer",
-    )
-    parser.add_argument(
-        "--product-target",
-        type=int,
-        help="compare the product of the selected IDs with this integer",
     )
     return parser
 
@@ -94,20 +90,9 @@ def main(argv: list[str] | None = None) -> int:
     for number, frequency in selected:
         print(f"  {number}: {frequency}")
 
-    if args.sum_target is not None:
-        result = sum(ids)
-        status = "MATCH" if result == args.sum_target else "NO MATCH"
-        print(f"Sum: {result} (target: {args.sum_target}) - {status}")
-
-    if args.product_target is not None:
-        result = 1
-        for number in ids:
-            result *= number
-        status = "MATCH" if result == args.product_target else "NO MATCH"
-        print(f"Product: {result} (target: {args.product_target}) - {status}")
-
-    if args.sum_target is None and args.product_target is None:
-        print("No sum or product target supplied; no checks performed.")
+    total, product = sum_and_product(ids)
+    print(f"Sum: {total}")
+    print(f"Product: {product}")
 
     return 0
 
